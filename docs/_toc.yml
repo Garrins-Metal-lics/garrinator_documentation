@@ -1,0 +1,64 @@
+# Table of Contents for Garrins Metàl·lics Documentation
+
+format: jb-book
+root: README
+title: Garrins Metàl·lics Technical Documentation
+
+defaults:
+  numbered: true
+  titlesonly: false
+
+parts:
+  - caption: 2024-2025
+    chapters:
+      - file: academic-years/2024-2025/software/README
+        title: "Software Department"
+        sections:
+          - file: academic-years/2024-2025/software/architecture/README
+            title: "System Architecture"
+            sections:
+              - file: academic-years/2024-2025/software/architecture/ros-node-structure
+              #- ....
+          - file: academic-years/2024-2025/software/algorithms/README
+            title: "Algorithms"
+            sections:
+              - file: academic-years/2024-2025/software/algorithms/path-planning
+              #- ....
+          - file: academic-years/2024-2025/software/dashboard/README
+            title: "Dashboard"
+            sections:
+              - file: academic-years/2024-2025/software/dashboard/dashboard-design
+
+      - file: academic-years/2024-2025/electronics/README
+        title: "Electronics Department"
+        sections:
+          - file: academic-years/2024-2025/electronics/pcb-designs/README
+            title: "PCB Designs"
+            sections:
+              - file: academic-years/2024-2025/electronics/pcb-designs/main-control-board
+              #- file: academic-years/2024-2025/electronics/pcb-designs/...
+          - file: academic-years/2024-2025/electronics/component-specifications
+            title: "Component Specifications"
+
+      - file: academic-years/2024-2025/mechanical-design/README
+        title: "Mechanical Design Department"
+        sections:
+          - file: academic-years/2024-2025/mechanical-design/cad-models/README
+            title: "CAD Models"
+            sections:
+              - file: academic-years/2024-2025/mechanical-design/cad-models/chassis-design
+              #- file: academic-years/2024-2025/mechanical-design/cad-models/...
+          - file: academic-years/2024-2025/mechanical-design/manufacturing/README
+            title: "Manufacturing"
+            sections:
+              #- file: academic-years/2024-2025/mechanical-design/manufacturing/...
+
+  # - caption: 2023-2024
+
+  - caption: Utilities
+    chapters:
+      - file: utilities/symlink/README
+        title: "Symlink Configuration"
+        sections:
+          - file: utilities/symlink/setup-guide
+            title: "Setup Guide"
