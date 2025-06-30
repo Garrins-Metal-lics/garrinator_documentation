@@ -1,0 +1,52 @@
+version: 2
+site:
+  title: Garrins Metàl·lics Technical Documentation - University of Vic
+  description: Comprehensive technical documentation for the Garrins Metàl·lics robotics team, covering multi-year EUROBOT competition participation including electronics, mechanical design and software development.
+  template: book-theme
+  options:
+    logo: public/logo.png
+    favicon: public/favicon.ico
+    style: public/style.css
+  actions:
+    - title: GitHub Repository
+      url: https://github.com/Garrins-Metal-lics/
+    - title: Team Website
+      url: https://www.uvic.cat/es/uhub/colectivos/els-garrins-metallics
+project:
+  title: Garrins Metàl·lics Technical Documentation
+  authors:
+    - name: Garrins Metàl·lics Team
+      affiliation: University of Vic - Central University of Catalonia
+  github: https://github.com/Garrins-Metal-lics/garrinator_documentation
+  license:
+    code: LicenseRef-PersonalUseOnly
+    content: LicenseRef-AllRightsReserved
+  subject: Robotics Engineering
+  venue: EUROBOT Competition
+  description: Comprehensive technical documentation for the Garrins Metàl·lics robotics team, covering multi-year EUROBOT competition participation including electronics, mechanical design and software development.
+  keywords:
+    - eurobot
+    - robotics
+    - competition
+    - documentation
+    - engineering
+    - university-of-vic
+    - uvic
+    - technical-documentation
+    - ros
+    - embedded-systems
+  abbreviations:
+    ROS: Robot Operating System
+    ROS2: Robot Operating System version 2
+    WCP: Web Control Panel
+    API: Application Programming Interface
+    PCB: Printed Circuit Board
+    CAD: Computer-Aided Design
+    LiDAR: Light Detection and Ranging
+    IMU: Inertial Measurement Unit
+    GPIO: General Purpose Input/Output
+    PWM: Pulse Width Modulation
+    UART: Universal Asynchronous Receiver-Transmitter
+    I2C: Inter-Integrated Circuit
+    SPI: Serial Peripheral Interface
+    YAML: Yet Another Markup Language 
