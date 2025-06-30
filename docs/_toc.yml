@@ -11,23 +11,32 @@ defaults:
 parts:
   - caption: 2024-2025
     chapters:
-      - file: academic-years/2024-2025/software/README
+      - file: academic-years/2024-2025/software/software
         title: "Software Department"
         sections:
-          - file: academic-years/2024-2025/software/architecture/README
-            title: "System Architecture"
-            sections:
-              - file: academic-years/2024-2025/software/architecture/ros-node-structure
-              #- ....
-          - file: academic-years/2024-2025/software/algorithms/README
-            title: "Algorithms"
-            sections:
-              - file: academic-years/2024-2025/software/algorithms/path-planning
-              #- ....
-          - file: academic-years/2024-2025/software/dashboard/README
-            title: "Dashboard"
-            sections:
-              - file: academic-years/2024-2025/software/dashboard/dashboard-design
+          - file: academic-years/2024-2025/software/motion_control/motion_control
+            title: "Motion Control"
+
+          - file: academic-years/2024-2025/software/localization/localization
+            title: "Localization"
+
+          - file: academic-years/2024-2025/software/obstacle_detection/obstacle_detection
+            title: "Obstacle Detection"
+          
+          - file: academic-years/2024-2025/software/path_tracking/path_tracking
+            title: "Path Planning & Tracking"
+
+          - file: academic-years/2024-2025/software/routine_manager/routine_manager
+            title: "Autonomous Routines"
+
+          - file: academic-years/2024-2025/software/actuator_control/actuator_control
+            title: "Actuator Control"
+
+          - file: academic-years/2024-2025/software/dashboard_ui/dashboard_ui
+            title: "Dashboard Interface"
+            # sections: #(por si se quieren añadir mas)
+            #   - file: academic-years/2024-2025/software/dashboard/dashboard-design
+
 
       - file: academic-years/2024-2025/electronics/README
         title: "Electronics Department"
@@ -50,7 +59,7 @@ parts:
               #- file: academic-years/2024-2025/mechanical-design/cad-models/...
           - file: academic-years/2024-2025/mechanical-design/manufacturing/README
             title: "Manufacturing"
-            sections:
+            # sections:
               #- file: academic-years/2024-2025/mechanical-design/manufacturing/...
 
   # - caption: 2023-2024
