@@ -77,6 +77,6 @@ site:
     folders: true
   actions:
     - title: GitHub
-      url: https://github.com/Garrins-Metal-lics/garrinator_documentation
+      url: https://github.com/Garrins-Metal-lics
   parts:
     footer: parts/footer.md
