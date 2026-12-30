@@ -43,3 +43,10 @@ yalc.lock
 
 # backup files
 *~
+
+# local only: never publish
+internal/
+Correo_Event.pdf
+.claude/
+CLAUDE.md
+.venv/

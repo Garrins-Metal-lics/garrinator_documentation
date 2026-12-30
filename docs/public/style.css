@@ -1,115 +1,12 @@
-/* Gradient text styling */
-.text-gradient em {
-  background: -webkit-linear-gradient(#eee, #333);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Garrins Metàl·lics: minimal overrides. Team colour in one place. */
+:root {
+  --gm-accent: #dc092d;
 }
 
-.dark\:bg-white:is(.dark *) {
-  background-color: unset;
-}
-
-/* Fix horizontal scroll issues */
-body {
-  overflow-x: hidden;
-}
-
-/* Make code blocks responsive */
-pre {
-  overflow-x: auto;
-  max-width: 100%;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-/* Make tables responsive */
-table {
-  max-width: 100%;
-  overflow-x: auto;
-  display: block;
-  white-space: nowrap;
-}
-
-/* Wrapper for tables to enable horizontal scroll when needed */
-.table-wrapper {
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-
-/* Make images responsive */
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Fix long links */
-a {
-  word-break: break-word;
-  overflow-wrap: break-word;
-}
-
-/* Make content area responsive */
-.content {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-/* Fix code spans */
-code {
-  word-break: break-word;
-  overflow-wrap: break-word;
-}
-
-/* Make div containers responsive */
-div {
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-/* MyST/Jupyter Book specific fixes */
-.jp-RenderedHTMLCommon {
-  overflow-x: auto;
-}
-
-/* Fix for notebook cells */
-.cell {
-  overflow-x: auto;
-}
-
-/* Fix for MyST code blocks */
-.highlight {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
-/* Fix for admonitions */
-.admonition {
-  max-width: 100%;
-  overflow-x: auto;
-  box-sizing: border-box;
-}
-
-/* Fix for blockquotes */
-blockquote {
-  max-width: 100%;
-  overflow-x: auto;
-  box-sizing: border-box;
-}
-
-/* Fix for main content area */
-main {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-/* Fix for article content */
-article {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-/* Ensure no element creates horizontal scroll */
-* {
-  max-width: 100%;
-  box-sizing: border-box;
+/* Keep the wide logo inside the header on small screens */
+@media (max-width: 640px) {
+  .myst-home-link img {
+    height: 26px;
+    width: auto;
+  }
 }

@@ -1,1 +1,0 @@
-# garrinator_marketing_team

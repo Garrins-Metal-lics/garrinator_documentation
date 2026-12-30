@@ -1,1 +1,0 @@
-# garrinator_mechanics_team

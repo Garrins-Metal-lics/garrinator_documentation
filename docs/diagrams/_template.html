@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram</title>
+<script>
+/* ============================================================
+   DATA: edit only this object.
+   groups: dashed boxes with a title          { id, x, y, w, h, label }
+   nodes:  cards (x, y = top-left corner)     { id, x, y, w?, kind, icon, title, desc?, badge?, mono?, acc?, rows? }
+   edges:  arrows                             { from, to, label?, red?, anim?, dash?, fs?, ts? }
+           fs / ts = exit / entry side: "top" | "right" | "bottom" | "left"
+   icons:  cpu chip radio cam map layers route gauge flag rotate refresh msg axis merge wheel
+   ============================================================ */
+const SPEC = {
+  groups: [
+    { id: "g1", x: 380, y: 40, w: 360, h: 340, label: "Main robot" }
+  ],
+  nodes: [
+    { id: "cam",  x: 0,   y: 120, kind: "Sensor",   icon: "cam",   title: "Overhead camera", desc: "Sees the whole table." },
+    { id: "loc",  x: 410, y: 90,  kind: "Software", icon: "map",   title: "localization", mono: true, badge: "ROS 2",
+      rows: [["Output", "pose of every robot"]] },
+    { id: "nav",  x: 410, y: 250, kind: "Planner",  icon: "route", title: "Navigation", desc: "Plans the route.", acc: true },
+    { id: "base", x: 860, y: 250, kind: "Hardware", icon: "wheel", title: "Mecanum base", desc: "Four wheels." }
+  ],
+  edges: [
+    { from: "cam", to: "loc", label: "images", anim: true },
+    { from: "loc", to: "nav", red: true },
+    { from: "nav", to: "base", label: "wheel speeds", red: true, anim: true }
+  ]
+};
+</script>
+<style>
+  :root { --red: #e11d2e; --line: #9ca3af; --ink: #111827; --muted: #6b7280; --border: #e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  #stage { position: absolute; inset: 0; cursor: grab; touch-action: none;
+    background-image: radial-gradient(circle, #d1d5db 1.2px, transparent 1.3px); background-size: 32px 32px; }
+  #stage.panning { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .group { position: absolute; border: 1.5px dashed #cbd5e1; border-radius: 14px; background: rgba(248,250,252,.6); }
+  .group > span { position: absolute; top: -11px; left: 14px; padding: 1px 8px; background: #fff; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .node { position: absolute; width: 300px; background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.06); padding: 12px 14px; cursor: move; user-select: none; }
+  .node.acc { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), 0 4px 14px rgba(225,29,46,.12); }
+  .head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .head svg { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .node.acc .head svg { stroke: var(--red); }
+  .kind { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .badge { margin-left: auto; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: #f3f4f6; color: #374151; border: 1px solid var(--border); white-space: nowrap; }
+  .node.acc .badge { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+  .title { font-size: 15px; font-weight: 650; line-height: 1.3; }
+  .title.mono, .rows .v { font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+  .title.mono { font-size: 14px; }
+  .desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 3px; }
+  .rows { margin-top: 8px; border-top: 1px solid #f3f4f6; padding-top: 6px; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+  .rows .k { color: var(--muted); }
+  .rows .v { color: var(--ink); font-size: 11.5px; text-align: right; }
+  .elabel { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 1px solid var(--border);
+    border-radius: 999px; padding: 1px 8px; font-size: 11px; color: #374151; white-space: nowrap; pointer-events: none; }
+  .elabel.red { color: var(--red); border-color: #fecaca; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"><svg id="edges"></svg></div></div>
+<script>
+(() => {
+  const ICONS = {
+    cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    chip: '<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M7 4v3M11 4v3M15 4v3M7 17v3M11 17v3M15 17v3"/>',
+    radio: '<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+    gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    rotate: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M4 4v4h4M20 20v-4h-4"/>',
+    msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+    axis: '<path d="M5 19V5M5 19h14M5 19l8-8"/><path d="M3 7l2-2 2 2M17 17l2 2-2 2"/>',
+    merge: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 7c0 5 6 5 10 5"/>',
+    wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20"/>'
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const stage = document.getElementById("stage"), world = document.getElementById("world"), svg = document.getElementById("edges");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const view = { x: 0, y: 0, k: 1 };
+  const apply = () => world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
+
+  svg.innerHTML = '<defs>' + ["grey", "red"].map(n =>
+    `<marker id="arr-${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M1 1L9 5L1 9z" fill="${n === "red" ? "#e11d2e" : "#9ca3af"}"/></marker>`).join("") + '</defs>';
+
+  (SPEC.groups || []).forEach(g => {
+    const d = document.createElement("div");
+    d.className = "group";
+    Object.assign(d.style, { left: g.x + "px", top: g.y + "px", width: g.w + "px", height: g.h + "px" });
+    d.innerHTML = g.label ? `<span>${esc(g.label)}</span>` : "";
+    world.insertBefore(d, svg);
+  });
+
+  const nodes = {};
+  SPEC.nodes.forEach(n => {
+    const d = document.createElement("div");
+    d.className = "node" + (n.acc ? " acc" : "");
+    d.style.left = n.x + "px"; d.style.top = n.y + "px";
+    if (n.w) d.style.width = n.w + "px";
+    d.innerHTML =
+      `<div class="head"><svg viewBox="0 0 24 24">${ICONS[n.icon] || ICONS.chip}</svg>` +
+      `<span class="kind">${esc(n.kind || "")}</span>${n.badge ? `<span class="badge">${esc(n.badge)}</span>` : ""}</div>` +
+      `<div class="title${n.mono ? " mono" : ""}">${esc(n.title)}</div>` +
+      (n.desc ? `<div class="desc">${esc(n.desc)}</div>` : "") +
+      (n.rows ? `<div class="rows">${n.rows.map(r => `<span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span>`).join("")}</div>` : "");
+    world.appendChild(d);
+    nodes[n.id] = { spec: n, el: d };
+  });
+
+  const box = id => { const n = nodes[id]; return { x: n.spec.x, y: n.spec.y, w: n.el.offsetWidth, h: n.el.offsetHeight }; };
+  const anchor = (b, side) => ({
+    top: [b.x + b.w / 2, b.y], bottom: [b.x + b.w / 2, b.y + b.h],
+    left: [b.x, b.y + b.h / 2], right: [b.x + b.w, b.y + b.h / 2]
+  })[side];
+  const autoSides = (a, b) => {
+    const dx = (b.x + b.w / 2) - (a.x + a.w / 2), dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+    const horiz = Math.abs(dx) - (a.w + b.w) / 4 > Math.abs(dy) - (a.h + b.h) / 4;
+    return horiz ? (dx > 0 ? ["right", "left"] : ["left", "right"]) : (dy > 0 ? ["bottom", "top"] : ["top", "bottom"]);
+  };
+  const isH = s => s === "left" || s === "right";
+  const dirv = { right: [1, 0], left: [-1, 0], bottom: [0, 1], top: [0, -1] };
+
+  function orthoPoints(p, fs, q, ts) {
+    const S = 18, a = [p[0] + dirv[fs][0] * S, p[1] + dirv[fs][1] * S], b = [q[0] + dirv[ts][0] * S, q[1] + dirv[ts][1] * S];
+    let mid;
+    if (isH(fs) && isH(ts)) { const mx = (a[0] + b[0]) / 2; mid = [[mx, a[1]], [mx, b[1]]]; }
+    else if (!isH(fs) && !isH(ts)) { const my = (a[1] + b[1]) / 2; mid = [[a[0], my], [b[0], my]]; }
+    else if (isH(fs)) mid = [[b[0], a[1]]];
+    else mid = [[a[0], b[1]]];
+    const pts = [p, a, ...mid, b, q];
+    return pts.filter((pt, i) => i === 0 || Math.hypot(pt[0] - pts[i - 1][0], pt[1] - pts[i - 1][1]) > 0.5);
+  }
+  function roundedPath(pts, r = 10) {
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+      const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+      const rr = Math.min(r, l1 / 2, l2 / 2);
+      if (rr < 0.5) { d += ` L${x1},${y1}`; continue; }
+      const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+      const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+      d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+    }
+    const e = pts[pts.length - 1];
+    return d + ` L${e[0]},${e[1]}`;
+  }
+
+  const edges = SPEC.edges.map(e => {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", e.red ? "#e11d2e" : "#9ca3af");
+    path.setAttribute("stroke-width", e.red ? 2 : 1.6);
+    if (e.dash) path.setAttribute("stroke-dasharray", "6 5");
+    path.setAttribute("marker-end", `url(#arr-${e.red ? "red" : "grey"})`);
+    svg.appendChild(path);
+    const dots = e.anim && !reduce ? [0, 0.5].map(off => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", 3.2); c.setAttribute("fill", e.red ? "#e11d2e" : "#6b7280");
+      svg.appendChild(c); return { c, off };
+    }) : [];
+    let label = null;
+    if (e.label) { label = document.createElement("div"); label.className = "elabel" + (e.red ? " red" : ""); label.textContent = e.label; world.appendChild(label); }
+    return { e, path, dots, label, len: 0 };
+  });
+
+  function layoutEdges() {
+    edges.forEach(E => {
+      const a = box(E.e.from), b = box(E.e.to);
+      const [afs, ats] = autoSides(a, b);
+      const fs = E.e.fs || afs, ts = E.e.ts || ats;
+      E.path.setAttribute("d", roundedPath(orthoPoints(anchor(a, fs), fs, anchor(b, ts), ts)));
+      E.len = E.path.getTotalLength();
+      if (E.label) { const m = E.path.getPointAtLength(E.len / 2); E.label.style.left = m.x + "px"; E.label.style.top = m.y + "px"; }
+    });
+  }
+
+  function fit() {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (x, y, w, h) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); };
+    Object.keys(nodes).forEach(id => { const b = box(id); grow(b.x, b.y, b.w, b.h); });
+    (SPEC.groups || []).forEach(g => grow(g.x, g.y - 12, g.w, g.h + 12));
+    const pad = 14, W = stage.clientWidth, H = stage.clientHeight;
+    view.k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0), 1.4);
+    view.x = (W - (x1 - x0) * view.k) / 2 - x0 * view.k;
+    view.y = (H - (y1 - y0) * view.k) / 2 - y0 * view.k;
+    apply();
+  }
+
+  let drag = null;
+  stage.addEventListener("pointerdown", ev => {
+    const el = ev.target.closest(".node");
+    const id = el && Object.keys(nodes).find(k => nodes[k].el === el);
+    drag = id ? { id, sx: ev.clientX, sy: ev.clientY, ox: nodes[id].spec.x, oy: nodes[id].spec.y }
+              : { pan: true, sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y };
+    if (drag.pan) stage.classList.add("panning");
+    stage.setPointerCapture(ev.pointerId);
+  });
+  stage.addEventListener("pointermove", ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+    if (drag.pan) { view.x = drag.ox + dx; view.y = drag.oy + dy; apply(); return; }
+    const n = nodes[drag.id];
+    n.spec.x = drag.ox + dx / view.k; n.spec.y = drag.oy + dy / view.k;
+    n.el.style.left = n.spec.x + "px"; n.el.style.top = n.spec.y + "px";
+    layoutEdges();
+  });
+  const end = () => { drag = null; stage.classList.remove("panning"); };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  stage.addEventListener("dblclick", fit);
+
+  function tick(t) {
+    edges.forEach(E => E.dots.forEach(({ c, off }) => {
+      const p = E.path.getPointAtLength(((t / 2600 + off) % 1) * E.len);
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+    }));
+    requestAnimationFrame(tick);
+  }
+
+  const start = () => { layoutEdges(); fit(); if (!reduce) requestAnimationFrame(tick); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

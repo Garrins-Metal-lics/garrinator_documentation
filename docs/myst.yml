@@ -1,52 +1,82 @@
 version: 1
+project:
+  title: Garrins Metàl·lics
+  description: Garrins Metàl·lics is the student robotics team of the Universitat de Vic – UVic-UCC. We design and build autonomous robots for the Eurobot competition. This site presents our 2027 robot and its technical documentation.
+  keywords:
+    - eurobot
+    - robotics
+    - autonomous robots
+    - ros 2
+    - university of vic
+    - uvic-ucc
+  copyright: © 2026 Garrins Metàl·lics – UVic-UCC
+  github: https://github.com/Garrins-Metal-lics/garrinator_documentation
+  thumbnail: images/team.png
+  static_files:
+    - diagrams
+  exclude:
+    - _build/**
+  abbreviations:
+    ROS: Robot Operating System
+    PCB: Printed Circuit Board
+    CAD: Computer-Aided Design
+    LiDAR: Light Detection and Ranging
+    IMU: Inertial Measurement Unit
+    UART: Universal Asynchronous Receiver-Transmitter
+    I2C: Inter-Integrated Circuit
+    PnP: Perspective-n-Point
+    COBS: Consistent Overhead Byte Stuffing
+    DRC: Design Rule Check
+  toc:
+    - file: index.md
+    - title: 2026-2027
+      children:
+        - file: academic-years/2026-2027/index.md
+        - file: academic-years/2026-2027/system-architecture/index.md
+        - file: academic-years/2026-2027/garrinator/index.md
+          children:
+            - file: academic-years/2026-2027/garrinator/software/index.md
+              children:
+                - file: academic-years/2026-2027/garrinator/software/localization.md
+                - file: academic-years/2026-2027/garrinator/software/navigation.md
+                - file: academic-years/2026-2027/garrinator/software/actuator.md
+                - file: academic-years/2026-2027/garrinator/software/firmware_communication.md
+                - file: academic-years/2026-2027/garrinator/software/simulation_testing.md
+            - file: academic-years/2026-2027/garrinator/electronics/index.md
+              children:
+                - file: academic-years/2026-2027/garrinator/electronics/base_board.md
+                - file: academic-years/2026-2027/garrinator/electronics/actuator_board.md
+                - file: academic-years/2026-2027/garrinator/electronics/ai_pcb_design.md
+            - file: academic-years/2026-2027/garrinator/mechanics/index.md
+              children:
+                - file: academic-years/2026-2027/garrinator/mechanics/mobile_base.md
+                - file: academic-years/2026-2027/garrinator/mechanics/tower_lidar.md
+                - file: academic-years/2026-2027/garrinator/mechanics/actuator.md
+        - file: academic-years/2026-2027/sima/index.md
+          children:
+            - file: academic-years/2026-2027/sima/software/index.md
+              children:
+                - file: academic-years/2026-2027/sima/software/localization.md
+                - file: academic-years/2026-2027/sima/software/navigation.md
+                - file: academic-years/2026-2027/sima/software/control.md
+                - file: academic-years/2026-2027/sima/software/testing.md
+            - file: academic-years/2026-2027/sima/electronics/index.md
+            - file: academic-years/2026-2027/sima/mechanics/index.md
+        - file: academic-years/2026-2027/web-programming/index.md
+          children:
+            - file: academic-years/2026-2027/web-programming/robot_dashboard.md
+            - file: academic-years/2026-2027/web-programming/computing_zone.md
 site:
-  title: Garrins Metàl·lics Technical Documentation - University of Vic
-  description: Comprehensive technical documentation for the Garrins Metàl·lics robotics team, covering multi-year EUROBOT competition participation including electronics, mechanical design and software development.
+  title: Garrins Metàl·lics
   template: book-theme
   options:
     logo: public/logo.png
     favicon: public/favicon.ico
     style: public/style.css
+    logo_alt: Garrins Metàl·lics logo, home
+    folders: true
   actions:
-    - title: GitHub Repository
-      url: https://github.com/Garrins-Metal-lics/
-    - title: Team Website
-      url: https://www.uvic.cat/es/uhub/colectivos/els-garrins-metallics
-project:
-  title: Garrins Metàl·lics Technical Documentation
-  authors:
-    - name: Garrins Metàl·lics Team
-      affiliation: University of Vic - Central University of Catalonia
-  github: https://github.com/Garrins-Metal-lics/garrinator_documentation
-  license:
-    code: LicenseRef-PersonalUseOnly
-    content: LicenseRef-AllRightsReserved
-  subject: Robotics Engineering
-  venue: EUROBOT Competition
-  description: Comprehensive technical documentation for the Garrins Metàl·lics robotics team, covering multi-year EUROBOT competition participation including electronics, mechanical design and software development.
-  keywords:
-    - eurobot
-    - robotics
-    - competition
-    - documentation
-    - engineering
-    - university-of-vic
-    - uvic
-    - technical-documentation
-    - ros
-    - embedded-systems
-  abbreviations:
-    ROS: Robot Operating System
-    ROS2: Robot Operating System version 2
-    WCP: Web Control Panel
-    API: Application Programming Interface
-    PCB: Printed Circuit Board
-    CAD: Computer-Aided Design
-    LiDAR: Light Detection and Ranging
-    IMU: Inertial Measurement Unit
-    GPIO: General Purpose Input/Output
-    PWM: Pulse Width Modulation
-    UART: Universal Asynchronous Receiver-Transmitter
-    I2C: Inter-Integrated Circuit
-    SPI: Serial Peripheral Interface
-    YAML: Yet Another Markup Language 
+    - title: GitHub
+      url: https://github.com/Garrins-Metal-lics/garrinator_documentation
+  parts:
+    footer: parts/footer.md
